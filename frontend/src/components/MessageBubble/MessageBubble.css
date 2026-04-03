@@ -1,0 +1,248 @@
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  max-width: 78%;
+  gap: 6px;
+  animation: bubbleIn 0.25s ease both;
+}
+
+.bubble--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.bubble--assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.bubble__role-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  padding: 0 4px;
+}
+
+.bubble--user .bubble__role-label { color: #ffa500; }
+.bubble--assistant .bubble__role-label { color: #00ff88; }
+
+.bubble__j-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00ff88, #00aa55);
+  color: #030d08;
+  font-size: 0.65rem;
+  font-weight: 900;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+.bubble__content {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  word-break: break-word;
+  position: relative;
+}
+
+.bubble--user .bubble__content {
+  background: linear-gradient(135deg, #0d3d1e, #1a5c2e);
+  color: #e8f5ee;
+  border-bottom-right-radius: 3px;
+  box-shadow: 0 4px 20px rgba(0,255,136,0.15);
+}
+
+.bubble--assistant .bubble__content {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid rgba(0,255,136,0.1);
+  border-bottom-left-radius: 3px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.bubble--assistant .bubble__content::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,136,0.25), transparent);
+}
+
+.bubble--error .bubble__content {
+  background: rgba(255, 77, 109, 0.1);
+  color: #ff4d6d;
+  border: 1px solid rgba(255, 77, 109, 0.3);
+}
+
+.bubble__text {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.bubble__interrupted-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+/* Actions row */
+.bubble__actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.bubble:hover .bubble__actions { opacity: 1; }
+
+.bubble__action-btn {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  transition: color 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.bubble__action-btn:hover {
+  color: #00ff88;
+  border-color: #00ff88;
+  transform: scale(1.05);
+  box-shadow: 0 0 8px rgba(0,255,136,0.2);
+}
+
+/* Markdown */
+.bubble--assistant .bubble__content pre {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+
+.bubble--assistant .bubble__content code:not(pre code) {
+  background: rgba(0,255,136,0.08);
+  color: #00ff88;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 0.85em;
+}
+
+.bubble--assistant .bubble__content p { margin: 0 0 8px; }
+.bubble--assistant .bubble__content p:last-child { margin-bottom: 0; }
+.bubble--assistant .bubble__content ul,
+.bubble--assistant .bubble__content ol { padding-left: 20px; margin: 6px 0; }
+.bubble--assistant .bubble__content li { margin: 4px 0; }
+.bubble--assistant .bubble__content h1,
+.bubble--assistant .bubble__content h2,
+.bubble--assistant .bubble__content h3 {
+  color: #00ff88;
+  margin: 12px 0 6px;
+}
+.bubble--assistant .bubble__content a { color: #00ff88; }
+.bubble--assistant .bubble__content blockquote {
+  border-left: 2px solid #ffa500;
+  padding-left: 12px;
+  color: var(--text-secondary);
+  margin: 8px 0;
+}
+
+/* Generated images */
+.bubble--assistant .bubble__content img {
+  max-width: 100%;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 8px;
+  margin: 10px 0;
+  border: 1px solid rgba(0,255,136,0.2);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  display: block;
+}
+
+/* Streaming cursor */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.bubble__cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: #00ff88;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink 0.8s step-end infinite;
+  border-radius: 1px;
+}
+
+/* Light theme overrides */
+[data-theme="light"] .bubble--user .bubble__content {
+  background: linear-gradient(135deg, #c8f0d8, #a8e6c0);
+  color: #0d2b18;
+  box-shadow: 0 4px 16px rgba(0,170,85,0.12);
+}
+
+[data-theme="light"] .bubble--assistant .bubble__content {
+  background: #ffffff;
+  color: #0d2b18;
+  border-color: rgba(0,170,85,0.15);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+
+[data-theme="light"] .bubble--assistant .bubble__content::before {
+  background: linear-gradient(90deg, transparent, rgba(0,170,85,0.2), transparent);
+}
+
+[data-theme="light"] .bubble--user .bubble__role-label { color: #e07800; }
+[data-theme="light"] .bubble--assistant .bubble__role-label { color: #00aa55; }
+
+[data-theme="light"] .bubble__j-icon {
+  background: linear-gradient(135deg, #00aa55, #007a3d);
+  color: #fff;
+}
+
+[data-theme="light"] .bubble__action-btn {
+  background: #f0faf4;
+  border-color: rgba(0,170,85,0.2);
+  color: #2e7d52;
+}
+
+[data-theme="light"] .bubble__action-btn:hover {
+  color: #00aa55;
+  border-color: #00aa55;
+}
+
+[data-theme="light"] .bubble--assistant .bubble__content pre {
+  background: rgba(0,0,0,0.04);
+  border-color: rgba(0,170,85,0.15);
+}
+
+[data-theme="light"] .bubble--assistant .bubble__content code:not(pre code) {
+  background: rgba(0,170,85,0.1);
+  color: #007a3d;
+}
+
+[data-theme="light"] .bubble--assistant .bubble__content h1,
+[data-theme="light"] .bubble--assistant .bubble__content h2,
+[data-theme="light"] .bubble--assistant .bubble__content h3 { color: #00aa55; }
+
+[data-theme="light"] .bubble--assistant .bubble__content a { color: #00aa55; }
+
+[data-theme="light"] .bubble__cursor { background: #00aa55; }

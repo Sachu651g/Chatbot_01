@@ -1,0 +1,190 @@
+.landing {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--bg-primary);
+  padding: 2rem;
+  text-align: center;
+}
+
+/* Emerald grid */
+.landing__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 255, 136, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 136, 0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+}
+
+/* Ambient orbs — emerald + gold, no cyan/purple */
+.landing__orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(70px);
+  opacity: 0.14;
+}
+.landing__orb--1 {
+  width: 340px; height: 340px;
+  background: #00ff88;
+  top: -100px; left: -100px;
+  animation: float 7s ease-in-out infinite;
+}
+.landing__orb--2 {
+  width: 280px; height: 280px;
+  background: #ffa500;
+  bottom: -80px; right: -80px;
+  animation: float 9s ease-in-out infinite reverse;
+}
+.landing__orb--3 {
+  width: 200px; height: 200px;
+  background: #00cc66;
+  top: 35%; right: 8%;
+  animation: float 6s ease-in-out infinite 1.5s;
+}
+
+/* Radial center glow */
+.landing::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(0, 255, 136, 0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Logo J mark */
+.landing__logo {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 1.5rem;
+  animation: slideUpFade 0.6s ease both;
+}
+
+.landing__j-logo {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: linear-gradient(135deg, #00ff88, #00aa55);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3.2rem; font-weight: 900; color: #030d08;
+  box-shadow: 0 0 40px rgba(0,255,136,0.45), 0 0 80px rgba(0,255,136,0.15);
+  animation: float 6s ease-in-out infinite;
+}
+
+.landing__title {
+  position: relative;
+  z-index: 1;
+  font-size: 4.5rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #00ff88 0%, #ffa500 55%, #00cc66 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+  animation: slideUpFade 0.6s ease 0.1s both;
+  filter: drop-shadow(0 0 28px rgba(0, 255, 136, 0.35));
+}
+
+.landing__subtitle {
+  position: relative;
+  z-index: 1;
+  font-size: 0.82rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.6rem;
+  animation: slideUpFade 0.6s ease 0.15s both;
+  opacity: 0.85;
+}
+
+.landing__tagline {
+  position: relative;
+  z-index: 1;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  margin-bottom: 2.8rem;
+  animation: slideUpFade 0.6s ease 0.2s both;
+  max-width: 460px;
+  line-height: 1.6;
+}
+
+.landing__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 1.8rem;
+  animation: slideUpFade 0.6s ease 0.3s both;
+}
+
+.landing__btn {
+  padding: 0.8rem 2.4rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.landing__btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.landing__btn:hover::before { opacity: 1; }
+.landing__btn:hover { transform: translateY(-3px); }
+.landing__btn:active { transform: translateY(0); }
+
+.landing__btn--primary {
+  background: linear-gradient(135deg, #00ff88, #00aa55);
+  color: #030d08;
+  box-shadow: 0 0 22px rgba(0, 255, 136, 0.35), 0 4px 16px rgba(0, 200, 100, 0.3);
+}
+.landing__btn--primary:hover {
+  box-shadow: 0 0 36px rgba(0, 255, 136, 0.55), 0 8px 28px rgba(0, 200, 100, 0.4);
+}
+
+.landing__btn--outline {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--border-bright);
+  box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.05);
+}
+.landing__btn--outline:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 22px rgba(0, 255, 136, 0.22), inset 0 0 14px rgba(0, 255, 136, 0.08);
+  color: #fff;
+}
+
+.landing__guest-link {
+  position: relative;
+  z-index: 1;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  cursor: pointer;
+  padding: 0;
+  animation: slideUpFade 0.6s ease 0.4s both;
+  transition: color 0.2s;
+  letter-spacing: 0.05em;
+}
+.landing__guest-link:hover { color: var(--accent); }
