@@ -1,6 +1,5 @@
 # Jarva AI — Click-to-Launch Script
-# Starts backend + frontend silently, then opens the browser.
-# Only runs when YOU click the desktop icon — does NOT auto-start on PC boot.
+# Starts backend + frontend silently, waits until ready, then opens browser.
 
 $projectRoot = "C:\Users\prajwal reddy l\Documents\My Personal Placement\My Personal Placement\ChatBot Web"
 $backendPath  = "$projectRoot\backend"
@@ -8,9 +7,9 @@ $frontendPath = "$projectRoot\frontend"
 
 # ── Kill any existing processes on ports 3001 / 5173 (clean restart) ──
 foreach ($port in @(3001, 5173)) {
-    $found = netstat -ano | Select-String ":$port\s" | Select-String "LISTENING"
+    $found = netstat -ano 2>$null | Select-String ":$port\s" | Select-String "LISTENING"
     if ($found) {
-        $procId = ($found -split '\s+')[-1]
+        $procId = ($found.ToString().Trim() -split '\s+')[-1]
         try { Stop-Process -Id ([int]$procId) -Force -ErrorAction SilentlyContinue } catch {}
     }
 }
@@ -33,15 +32,18 @@ Start-Process -FilePath "node" `
     -WorkingDirectory $backendPath `
     -WindowStyle Hidden
 
+Start-Sleep -Seconds 2
+
 # ── Start Frontend ──
 Start-Process -FilePath "cmd" `
     -ArgumentList "/c npm run dev" `
     -WorkingDirectory $frontendPath `
     -WindowStyle Hidden
 
-# ── Wait for frontend to be ready (up to 20 seconds) ──
+# ── Wait for frontend to be ready — poll up to 60 seconds ──
+Write-Host "Starting Jarva AI, please wait..."
 $ready = $false
-for ($i = 0; $i -lt 20; $i++) {
+for ($i = 0; $i -lt 60; $i++) {
     Start-Sleep -Seconds 1
     try {
         $r = Invoke-WebRequest -Uri "http://localhost:5173" -UseBasicParsing -TimeoutSec 2 -ErrorAction Stop
@@ -49,5 +51,10 @@ for ($i = 0; $i -lt 20; $i++) {
     } catch {}
 }
 
-# ── Open browser ──
-Start-Process "http://localhost:5173"
+# ── Open browser only after server is confirmed ready ──
+if ($ready) {
+    Start-Process "http://localhost:5173"
+} else {
+    # Fallback — open anyway after 60s
+    Start-Process "http://localhost:5173"
+}
