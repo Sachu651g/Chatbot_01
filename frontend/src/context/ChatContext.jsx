@@ -86,7 +86,15 @@ export function ChatProvider({ children, isGuest = false }) {
       const abort = startSSE(
         '/api/guest/chat',
         { content, history: guestHistory },
-        (token) => setMessages(prev => prev.map(m => m.id === 'streaming' ? { ...m, content: m.content + token } : m)),
+        (token) => setMessages(prev => {
+          const last = prev[prev.length - 1]
+          if (last && last.role === 'assistant' && last.isInterrupted) {
+            return prev.map((m, i) => i === prev.length - 1
+              ? { ...m, content: m.content + token, isInterrupted: false, isStreaming: true }
+              : m)
+          }
+          return prev.map(m => m.id === 'streaming' ? { ...m, content: m.content + token } : m)
+        }),
         (messageId) => {
           setMessages(prev => prev.map(m => m.id === 'streaming' ? { ...m, id: messageId, isStreaming: false } : m))
           setIsStreaming(false)
@@ -125,7 +133,16 @@ export function ChatProvider({ children, isGuest = false }) {
     const abort = startSSE(
       `/api/conversations/${conv.id}/messages`,
       { content },
-      (token) => setMessages(prev => prev.map(m => m.id === 'streaming' ? { ...m, content: m.content + token } : m)),
+      (token) => setMessages(prev => {
+        // If there's an interrupted assistant message at the end, resume it
+        const last = prev[prev.length - 1]
+        if (last && last.role === 'assistant' && last.isInterrupted) {
+          return prev.map((m, i) => i === prev.length - 1
+            ? { ...m, content: m.content + token, isInterrupted: false, isStreaming: true }
+            : m)
+        }
+        return prev.map(m => m.id === 'streaming' ? { ...m, content: m.content + token } : m)
+      }),
       (messageId) => {
         setMessages(prev => prev.map(m => m.id === 'streaming' ? { ...m, id: messageId, isStreaming: false } : m))
         setIsStreaming(false)
@@ -142,6 +159,19 @@ export function ChatProvider({ children, isGuest = false }) {
       (conversationId, title) => {
         setConversations(prev => prev.map(c => c.id === conversationId ? { ...c, title } : c))
         setActiveConversation(prev => prev?.id === conversationId ? { ...prev, title } : prev)
+      },
+      () => {
+        // Resume: un-interrupt the last assistant message, keep streaming
+        setIsStreaming(true)
+        setMessages(prev => {
+          const last = prev[prev.length - 1]
+          if (last && last.role === 'assistant') {
+            return prev.map((m, i) => i === prev.length - 1
+              ? { ...m, isInterrupted: false, isStreaming: true, id: 'streaming' }
+              : m)
+          }
+          return prev
+        })
       }
     )
     abortRef.current = abort

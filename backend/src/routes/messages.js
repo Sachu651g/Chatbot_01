@@ -80,12 +80,17 @@ router.post('/:id/messages', authMiddleware, rateLimiter, validate(sendMessageSc
       return
     }
 
-    // Stream from Gemini
+    // Stream from Gemini (with Ollama fallback on rate limit)
     let assistantContent = '';
 
     const onToken = (token) => {
       assistantContent += token;
       res.write(`data: ${JSON.stringify({ type: 'token', content: token })}\n\n`);
+    };
+
+    const onResume = () => {
+      // Tell frontend to un-interrupt the current message and keep streaming
+      res.write(`data: ${JSON.stringify({ type: 'resume' })}\n\n`);
     };
 
     const onDone = async () => {
@@ -104,7 +109,7 @@ router.post('/:id/messages', authMiddleware, rateLimiter, validate(sendMessageSc
       res.end();
     };
 
-    streamHandle = await geminiService.streamChat(history, content, onToken, onDone, onError);
+    streamHandle = await geminiService.streamChat(history, content, onToken, onDone, onError, onResume);
 
     // Handle client disconnect
     req.on('close', () => {

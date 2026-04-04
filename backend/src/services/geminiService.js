@@ -93,7 +93,7 @@ async function streamOllama(history, userMessage, onToken, onDone, onError, sign
 /**
  * Stream a chat response — tries Gemini first, falls back to Ollama on rate limit.
  */
-export async function streamChat(history, userMessage, onToken, onDone, onError) {
+export async function streamChat(history, userMessage, onToken, onDone, onError, onResume) {
   const controller = new AbortController();
 
   const mappedHistory = history.map((msg) => ({
@@ -155,8 +155,9 @@ export async function streamChat(history, userMessage, onToken, onDone, onError)
   // Gemini rate limited — fall back to Ollama
   if (geminiRateLimited && !controller.signal.aborted) {
     console.log('[gemini] Rate limited — falling back to Ollama:', OLLAMA_MODEL);
-    onToken('*(switching to local AI — Gemini rate limit reached)*\n\n');
     clearTimeout(timeoutId);
+    // Tell frontend to resume the existing message (un-interrupt it)
+    if (onResume) onResume();
     await streamOllama(history, userMessage, onToken, onDone, onError, controller.signal);
   }
 

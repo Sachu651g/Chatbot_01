@@ -2,7 +2,7 @@ import { getToken } from '../api/client.js'
 import { useCallback } from 'react'
 
 export function useSSE() {
-  const startSSE = useCallback((url, body, onToken, onDone, onError, onImageDone, onTitle) => {
+  const startSSE = useCallback((url, body, onToken, onDone, onError, onImageDone, onTitle, onResume) => {
     const controller = new AbortController()
     const token = getToken()
     const headers = { 'Content-Type': 'application/json' }
@@ -36,6 +36,7 @@ export function useSSE() {
               else if (event.type === 'done') onDone(event.messageId)
               else if (event.type === 'error') onError(event.message)
               else if (event.type === 'title' && onTitle) onTitle(event.conversationId, event.title)
+              else if (event.type === 'resume' && onResume) onResume()
             } catch {}
           }
         }
